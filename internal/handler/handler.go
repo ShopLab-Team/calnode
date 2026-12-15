@@ -163,6 +163,11 @@ func (h *Handler) SetBaseURL(url string) {
 	h.baseURL = url
 }
 
+// SetCookieSecure applies the cookie policy at startup, even without OAuth.
+func (h *Handler) SetCookieSecure(secure bool) {
+	h.secureCookie = secure
+}
+
 // SetPublicBaseURL sets the booker-facing host used for booking-page links and
 // outbound email links. When empty, publicURL falls back to baseURL.
 func (h *Handler) SetPublicBaseURL(url string) {
