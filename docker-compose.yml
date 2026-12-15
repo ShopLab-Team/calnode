@@ -1,0 +1,43 @@
+# Coolify builds the selected Git revision. See COOLIFY.md for setup and updates.
+services:
+  calnode:
+    build:
+      context: .
+      args:
+        VERSION: deploy
+        COMMIT: ${SOURCE_COMMIT:-}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      PORT: "3000"
+      DATABASE_URL: sqlite:///data/calnode.db
+      DATA_DIR: /data
+      BASE_URL: ${BASE_URL:?}
+      CALNODE_ENCRYPTION_KEY: ${CALNODE_ENCRYPTION_KEY:?}
+      CALNODE_RECOVERY_SECRET: ${CALNODE_RECOVERY_SECRET:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-}
+      # Email and Google can be configured in the admin UI.
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
+      ZOOM_CLIENT_ID: ${ZOOM_CLIENT_ID:-}
+      ZOOM_CLIENT_SECRET: ${ZOOM_CLIENT_SECRET:-}
+      # Optional SQLite replication via the image's Litestream entrypoint.
+      LITESTREAM_REPLICA_URL: ${LITESTREAM_REPLICA_URL:-}
+      LITESTREAM_ENDPOINT: ${LITESTREAM_ENDPOINT:-}
+      LITESTREAM_REGION: ${LITESTREAM_REGION:-}
+      LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}
+      LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:-}
+    volumes:
+      - calnode-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
+volumes:
+  calnode-data:
