@@ -33,7 +33,8 @@ services:
     volumes:
       - calnode-data:/data
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/readyz"]
+      # Keep the loopback probe local even when the host supplies an HTTP proxy.
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/readyz"]
       interval: 15s
       timeout: 5s
       retries: 4
